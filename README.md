@@ -58,7 +58,7 @@ eventets partnersystem och kopplar logotyperna som media assets.
 
 ## Produktion
 
-Se:
+Se (delar av dokumenten beskriver fortfarande den gamla stacken, se AGENTS.md):
 
 - `DEPLOYMENT.md`
 - `PRETIX.md`
