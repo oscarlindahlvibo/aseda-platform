@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useTruck, useVoteSettings } from '@/hooks/useCms';
 import { supabase } from '@/lib/supabase';
-import { Loader2, ArrowLeft, MapPin, Calendar, Instagram, Facebook, Globe, Heart } from 'lucide-react';
+import { Loader2, ArrowLeft, MapPin, Instagram, Facebook, Globe, Heart } from 'lucide-react';
 import { useState } from 'react';
 
 export default function TruckProfilePage() {

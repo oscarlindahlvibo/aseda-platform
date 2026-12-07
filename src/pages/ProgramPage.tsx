@@ -1,6 +1,6 @@
 import PageHeader from '@/components/PageHeader';
 import { useProgram } from '@/hooks/useCms';
-import { Loader2, Clock, MapPin, ExternalLink, Circle } from 'lucide-react';
+import { Loader2, MapPin, ExternalLink, Circle } from 'lucide-react';
 
 function formatTime(dateStr: string): string {
   return new Date(dateStr).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });

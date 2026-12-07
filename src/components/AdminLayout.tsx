@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import {
   Truck, LogOut, LayoutGrid, Music, Crown,
   Calendar, Settings, BarChart3, X, Menu,
-  FileText, Map, Vote, Ticket, Newspaper, Image, Film,
+  FileText, Map, Vote, Ticket,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -27,7 +27,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof Truck; path: string
   { id: 'settings', label: 'Webbplats', icon: Settings, path: '/admin/installningar' },
 ];
 
-export default function AdminLayout({ children, activeTab }: AdminLayoutProps) {
+export default function AdminLayout({ children }: AdminLayoutProps) {
   const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,8 +42,6 @@ export default function AdminLayout({ children, activeTab }: AdminLayoutProps) {
     if (path === '/admin') return location.pathname === '/admin';
     return location.pathname.startsWith(path);
   };
-
-  const scrollableNav = ['cms', 'trucks', 'orders', 'map', 'vote'];
 
   const NavContent = () => (
     <>

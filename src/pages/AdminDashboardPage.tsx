@@ -1,8 +1,8 @@
 import AdminLayout from '@/components/AdminLayout';
-import { useAllEvents, useSiteSettings } from '@/hooks/useEvent';
+import { useAllEvents } from '@/hooks/useEvent';
 import { useSponsors, useArtists } from '@/hooks/useSponsors';
 import type { EventStatus } from '@/types';
-import { Ticket, Truck, Crown, Music, Calendar, TrendingUp, Users, Loader2 } from 'lucide-react';
+import { Ticket, Truck, Crown, Music, Calendar, TrendingUp, Loader2 } from 'lucide-react';
 
 const STATUS_LABELS: Record<EventStatus, { label: string; color: string }> = {
   draft: { label: 'Utkast', color: 'bg-white/10 text-white/60' },

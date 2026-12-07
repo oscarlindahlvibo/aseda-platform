@@ -5,7 +5,7 @@ import SponsorLogo from '@/components/SponsorLogo';
 import { useSponsors, useArtists, groupSponsorsByTier } from '@/hooks/useSponsors';
 import { ARTISTS as FALLBACK_ARTISTS, SPONSORS as FALLBACK_SPONSORS } from '@/config';
 import type { Sponsor, Artist } from '@/types';
-import { Truck, Music, Trophy, Users, ArrowRight, Ticket, MapPin, Crown, Award, Medal, Loader2 } from 'lucide-react';
+import { Truck, Music, Trophy, Users, ArrowRight, Ticket, MapPin, Crown, Medal, Loader2 } from 'lucide-react';
 
 const FEATURES = [
   { icon: Truck, title: 'Häftiga ekipage', description: 'Se hundratals lastbilar från hela Norden. Rösta fram årets finaste lastbil på plats.', link: '/om' },

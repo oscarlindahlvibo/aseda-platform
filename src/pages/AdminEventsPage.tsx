@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import type { TruckmeetEvent, EventStatus } from '@/types';
-import { Plus, Pencil, Trash2, X, Loader2, AlertCircle, Calendar, Check } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Loader2, AlertCircle, Calendar } from 'lucide-react';
 
 const STATUS_OPTIONS: { value: EventStatus; label: string }[] = [
   { value: 'draft', label: 'Utkast' },

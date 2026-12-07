@@ -5,7 +5,6 @@ import type { SiteSettings } from '@/types';
 import { Loader2, AlertCircle, Check, Save } from 'lucide-react';
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +22,6 @@ export default function AdminSettingsPage() {
     if (error) {
       setError(error.message);
     } else if (data) {
-      setSettings(data as SiteSettings);
       setForm(data as SiteSettings);
     }
     setLoading(false);

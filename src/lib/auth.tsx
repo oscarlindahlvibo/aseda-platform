@@ -17,7 +17,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const openAdminSignup = import.meta.env.VITE_ALLOW_ADMIN_SIGNUP === 'true';
 
-function explainAuthError(message: string) {
+export function explainAuthError(message: string) {
   if (/invalid schema.*truckmeet/i.test(message)) {
     return 'Supabase API exponerar inte schemat truckmeet ännu. Lägg till truckmeet i PGRST_DB_SCHEMAS och starta om Supabase.';
   }

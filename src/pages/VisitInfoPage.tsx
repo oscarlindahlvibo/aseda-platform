@@ -35,7 +35,7 @@ export default function VisitInfoPage() {
             <p className="text-center text-white/40 py-12">Information kommer snart.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl mx-auto">
-              {items.map((item, i) => {
+              {items.map((item) => {
                 const Icon = ICON_MAP[item.icon] ?? Info;
                 return (
                   <div key={item.id} className="glass-card p-6 hover:bg-white/[0.08] transition-all duration-300 group flex gap-4">
