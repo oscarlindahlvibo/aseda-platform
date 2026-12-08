@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, pg_catalog;
-select plan(110);
+select plan(112);
 
 insert into core.events(id, slug, year, name, stage, starts_at, ends_at) values
   ('30000000-0000-0000-0000-000000000001', 'biljett-test', 2081, 'Biljettprov', 'announced', '2081-01-01', '2081-01-02'),
@@ -298,6 +298,17 @@ select throws_ok($$
     '30000000-0000-0000-0000-000000000021', 'sponsor', 'sponsor_agreement',
     '30000000-0000-0000-0000-000000000031', 2, 1, 'voucher', 'sponsor:prov:3'))
 $$, '42501', null, 'Biljettansvarig får inte godkänna sin egen tilldelning');
+reset role;
+select set_config('request.jwt.claims', '{}', true);
+
+delete from core.role_permissions
+where permission_key = 'ticketing.read' and role_id = (select id from core.roles where key = 'ticket_admin');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"30000000-0000-0000-0000-000000000015","aal":"aal2"}', true);
+select is((select count(*) from ticketing.ticket_grants), 0::bigint,
+  'En roll med enbart skrivbehörighet ser inga tilldelningar');
+select throws_ok('update ticketing.ticket_grant_limits set included_tickets = 1',
+  '23514', null, 'Biljetttaket räknar även tilldelningar som skrivarens RLS döljer');
 reset role;
 select set_config('request.jwt.claims', '{}', true);
 

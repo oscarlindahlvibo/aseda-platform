@@ -30,6 +30,38 @@ anroparen. Eventuella lintfynd om vyernas ägarrätt är därför avsiktliga.
 webbklienten använder fortfarande det gamla schemat `truckmeet` och behöver
 byta datakälla i en senare etapp.
 
+## Databastester utan Docker
+
+Kör från repots rot med Node.js 22. Installera PGlite i en temporär katalog
+utanför repot och kör sedan sviterna i en lokal minnesdatabas.
+
+```sh
+pglite_dir="$(mktemp -d)"
+npm install --prefix "$pglite_dir" --no-audit --no-fund @electric-sql/pglite@0.5.8
+PGLITE_DIR="$pglite_dir" node supabase/tests/run-pglite.mjs
+```
+
+För en helt offline installation kan du ersätta paketnamnet i kommandot
+med sökvägen till en lokal `pglite-0.5.8.tgz` och lägga till `--offline`.
+Själva testkörningen gör inga nätverksanrop och kräver ingen konfiguration
+eller databasanslutning.
+
+Runnern kör SQL-filerna i `migrations/` i filnamnsordning och sedan
+`*.test.sql` i `tests/database/`. Den rapporterar status per fil och
+returnerar en felkod om en migration, kontroll eller testplan misslyckas.
+Kör följande för att verifiera grundsviten separat.
+
+```sh
+PGLITE_DIR="$pglite_dir" node supabase/tests/run-pglite.mjs --foundation-only
+```
+
+PGlite kör migrationerna, inklusive `pgcrypto`, och testar SQL, RLS,
+grants, triggers och constraints. Runnern laddar lokala stubbar för Auth,
+Storage och Realtime-publikationen samt ersättningar för de pgTAP-funktioner
+som sviterna använder. Kör även `supabase test db` i lokal Supabase när
+Docker finns för att verifiera sviterna med den riktiga pgTAP-extensionen
+och Supabases lokala databasschema.
+
 ## Sponsorer
 
 `202612080100_sponsor_crm.sql` läggs ovanpå grundmigrationen. Sponsormodulen
@@ -74,18 +106,7 @@ paketgränser fylls i efter beslut.
   styr när ett sponsorskap tas bort från vyerna. En äldre sponsorsrad
   behöver en kopplad affär och en godkänd version för att visas.
 
-### Lokal verifiering av sponsormodulen
-
-`supabase/tests/database/10_sponsor.test.sql` är en pgTAP-svit. Utan
-Docker kan den köras i PGlite installerat i en temporär katalog utanför
-repot. Ladda Auth-stubbar för roller, `auth.users`, `auth.jwt()` och
-`auth.uid()`, och vid behov Storage-stubbar för `storage.buckets` och
-`storage.objects`. Kör grundmigrationen före sponsormigrationen.
-PGlite-körningen kan använda samma SQL-ersättningar som vid kontrollen av
-grunden för `plan`, `is`, `ok`, `lives_ok`, `throws_ok` och `finish`.
-SQL-motorn kör då testernas roller, RLS, triggers och constraints.
-
-`00_foundation.test.sql` innehåller en fixtur för den ursprungliga
-sponsorvyn. Kör den sviten mot grundmigrationen. Efter sponsormigrationen
-är fixturens publicerade rad dold eftersom den saknar godkänd version.
-`10_sponsor.test.sql` verifierar den nya regeln med båda migrationerna.
+`00_foundation.test.sql` bygger sin sponsorfixtur utifrån de laddade
+migrationerna. Med sponsormodulen på plats går fixturen genom onboarding,
+godkännande av logotyp och publicering av innehållsversion. Grundsviten
+verifierar också att sponsorvyn behåller samma publika kolumner.

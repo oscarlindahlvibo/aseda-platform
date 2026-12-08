@@ -41,14 +41,60 @@ insert into bar.kitchen_orders (event_id, order_number) values
 insert into core.organizations (id, slug, name) values
   ('00000000-0000-0000-0000-000000000021', 'synlig', 'Synlig sponsor'),
   ('00000000-0000-0000-0000-000000000022', 'utkast', 'Sponsorutkast');
-insert into sponsor.sponsorships (event_id, organization_id, status, internal_note) values
-  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000021', 'published', 'Intern'),
-  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000022', 'draft', 'Intern');
+insert into sponsor.sponsorships (event_id, organization_id, status, internal_note)
+values ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000022', 'draft', 'Intern');
 
 create function pg_temp.set_jwt(p_user uuid, p_aal text default 'aal2')
 returns void language sql as $$
   select set_config('request.jwt.claims',
     jsonb_build_object('sub', p_user, 'role', 'authenticated', 'aal', p_aal)::text, true);
+$$;
+
+do $$
+declare
+  event constant uuid := '00000000-0000-0000-0000-000000000011';
+  organization constant uuid := '00000000-0000-0000-0000-000000000021';
+  publisher constant uuid := '00000000-0000-0000-0000-000000000003';
+  logo constant uuid := '00000000-0000-0000-0000-000000000023';
+  company uuid;
+  deal uuid;
+  sponsorship uuid;
+  version uuid;
+  logo_path text;
+begin
+  if to_regclass('cms.sponsor_versions') is null then
+    insert into sponsor.sponsorships (event_id, organization_id, status, internal_note)
+    values (event, organization, 'published', 'Intern');
+    return;
+  end if;
+
+  perform pg_temp.set_jwt(publisher);
+  insert into sponsor.sponsor_companies (event_id, organization_id, name, slug)
+  values (event, organization, 'Synlig sponsor', 'synlig') returning id into company;
+  insert into sponsor.sponsor_deals (event_id, company_id, package_id, owner_id, stage, manual_evidence_path)
+  select event, company, p.id, publisher, 'avtal_klart', 'avtal/bevis.pdf'
+  from sponsor.packages p where p.event_id = event and p.code = 'gold'
+  returning id into strict deal;
+  select s.id into strict sponsorship from sponsor.sponsorships s where s.deal_id = deal;
+  logo_path := 'events/' || event || '/sponsors/' || sponsorship || '/' || logo || '.png';
+
+  insert into sponsor.sponsor_logo_versions (
+    id, event_id, sponsorship_id, original_path, original_mime, original_bytes,
+    public_path, public_mime, public_bytes, width, height, alt_text
+  ) values (
+    logo, event, sponsorship, 'events/' || event || '/sponsors/' || sponsorship || '/original.png',
+    'image/png', 500, logo_path, 'image/png', 300, 400, 300, 'Synlig sponsor'
+  );
+  if to_regclass('storage.objects') is not null then
+    insert into storage.objects (bucket_id, name) values ('sponsor-public', logo_path);
+  end if;
+  update sponsor.sponsor_logo_versions set status = 'published' where id = logo;
+  update sponsor.deal_deliverables set status = 'approved' where deal_id = deal and required_for_publish;
+  update cms.sponsor_versions set logo_version_id = logo, review_state = 'in_review'
+  where sponsorship_id = sponsorship returning id into strict version;
+  perform sponsor.approve_version(version, now() - interval '1 minute');
+  perform set_config('request.jwt.claims', '{}', true);
+end;
 $$;
 
 select is((select count(*)::int from core.profiles), 7, 'Auth-triggern skapar profiler');
@@ -147,7 +193,8 @@ select ok(core.has_permission('cms.publish', '00000000-0000-0000-0000-0000000000
   'Globalt jokertecken ger behörighet även för andra event');
 select is((select count(*)::int from audit.log where schema_name = 'cms' and table_name = 'news_articles'),
   2, 'Audit loggar skapande och publicering');
-select is((select array_agg(version order by version) from audit.revisions where schema_name = 'cms'),
+select is((select array_agg(version order by version) from audit.revisions
+  where schema_name = 'cms' and table_name = 'news_articles'),
   array[1, 2], 'Revisioner numreras per rad');
 select throws_ok($$update audit.log set row_id = 'manipulerad'$$,
   '42501', null, 'Även superadmin via klientroll nekas UPDATE på audit');
