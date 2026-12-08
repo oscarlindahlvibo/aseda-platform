@@ -110,3 +110,73 @@ paketgränser fylls i efter beslut.
 migrationerna. Med sponsormodulen på plats går fixturen genom onboarding,
 godkännande av logotyp och publicering av innehållsversion. Grundsviten
 verifierar också att sponsorvyn behåller samma publika kolumner.
+
+## Eventplanering och webbinnehåll
+
+`202612080400_event_planning_and_content.sql` läggs ovanpå grundmigrationen.
+Handläggare arbetar mot `event` och `cms` med behörighet per event via
+`core.has_permission`. Hemsidan läser `pub`-vyerna.
+
+Migreringen delar versionsprefix med `202612080400_module_integration.sql`.
+PGlite kör båda filerna i filnamnsordning. Ge eventmigreringen ett unikt
+versionsprefix vid integrationen, före körning med Supabase CLI.
+
+- **Planering.** `event.tasks` har en huvudansvarig, status, prioritet och
+  deadline. `task_assignees` lägger till medhjälpare. Koppla vid behov uppgiften
+  till en milstolpe och en leverantör. Beroenden av typerna FS, SS och FF
+  kan ha en fördröjning i dagar. Databasen stoppar cykler. Checklistor kan
+  vara fristående eller kopplade till en uppgift. Databasen registrerar vem
+  som bockade av en punkt och när det gjordes.
+- **Budget och leverantörer.** Budgetposter grupperas i intäkts- och
+  kostnadskategorier. `event.v_budget_line_status` visar planerat,
+  åtaget, fakturerat, betalt och prognos i öre. En betald transaktion ingår
+  även i åtaget och fakturerat. Kreditposter har negativa belopp.
+  Budgetåtkomst kräver AAL2. Leverantörer och avtal ligger i `event` och
+  kontaktuppgifterna kräver `vendors.read_contacts`.
+- **Program.** `event.program_slots` använder tidsintervall med inkluderad
+  start och exkluderat slut. Databasen stoppar överlapp på samma scen eller
+  bokning. `event.v_program_conflicts` varnar vid kort ombyggnadstid.
+  Publicera med `status = 'published'` och `program.publish`. Ett
+  scenbundet pass visas i `pub.program` när både passet och scenen är
+  publicerade och eventet har annonserats. Ljudcheckar och ombyggnad är
+  interna pass.
+- **Karta.** Lägg kartzoner, platser och stråk i `event.site_features` med
+  GeoJSON-geometri. `pub.site_maps` visar publicerade kartor och
+  `pub.map_pois` visar publicerade objekt på det publika kartlagret.
+  Ändring av publicerade kartor och objekt kräver `site.publish`.
+- **Ändringslogg.** `audit.log` registrerar aktör, event och ändrade
+  fält. Ändringar av leverantörers kontaktfält loggas som en ny revision
+  utan kontaktuppgifterna. CMS-versionernas block finns i den skyddade
+  versionshistoriken. Budgetrader i loggen kräver även budgetbehörighet
+  och AAL2.
+
+### Publicera innehåll från appen
+
+1. Skapa en post i `cms.content_pages` och en språkpost i
+   `cms.content_page_locales`. Varje språkpost har en egen slug inom
+   eventet och kan publiceras oberoende.
+2. Spara innehållet som en ny rad i `cms.content_versions`. En version är
+   ett utkast tills appen anropar `cms.submit_content_version(version_id)`.
+   Blockformat 1 är en JSON-lista med `type`, `props` och vid behov
+   `children` per block. Bildblock kräver alternativtext. Ett fristående
+   hero-innehåll består av ett hero-block.
+3. En användare med `cms.publish` och AAL2 anropar
+   `cms.review_content_version(version_id, godkänn, kommentar)`.
+   Vid begärda ändringar skapas en ny version för nästa granskning.
+   Sidor och hero-innehåll kräver som standard en annan godkännare än
+   författaren. Eventadministratören kan ändra kravet per innehållstyp i
+   `cms.content_review_rules`.
+4. Anropa `cms.publish_page_locale(version_id)` för att kopiera den
+   godkända versionen till `cms.content_published`. En tidigare godkänd
+   version kan återpubliceras med samma funktion.
+   `cms.unpublish_page_locale(locale_id)` tar bort den publika
+   ögonblicksbilden och bevarar historiken.
+
+Hemsidan kan läsa `pub.content`, `pub.content_news`, `pub.faq` och
+`pub.hero` för den nya innehållsmodellen. `pub.news` hör till
+grundmigrationens äldre nyhetsmodell. Bytet av datakälla i webbklienten,
+schemaläggning, länkkontroll och delbara förhandsvisningar återstår.
+
+`40_event_operations.test.sql` och `40_event_content.test.sql` ingår i
+hela PGlite-sviten och kontrollerar bland annat eventgränser, RLS,
+schemakrockar, budgetutfall, granskning och publik läsåtkomst.
