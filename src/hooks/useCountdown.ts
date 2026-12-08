@@ -7,25 +7,30 @@ interface TimeLeft {
   seconds: number;
 }
 
-function calc(target: number): TimeLeft {
-  const diff = target - Date.now();
-  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+function calc(target: number, now: number): TimeLeft {
+  const seconds = Number.isFinite(target) ? Math.max(0, Math.ceil((target - now) / 1000)) : 0;
   return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
+    days: Math.floor(seconds / 86400),
+    hours: Math.floor((seconds / 3600) % 24),
+    minutes: Math.floor((seconds / 60) % 60),
+    seconds: seconds % 60,
   };
 }
 
-export function useCountdown(targetDate: string): TimeLeft {
-  const target = new Date(targetDate).getTime();
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calc(target));
+export function useCountdown(targetDate: string | null): TimeLeft {
+  const target = targetDate ? Date.parse(targetDate) : NaN;
+  const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
-    const interval = setInterval(() => setTimeLeft(calc(target)), 1000);
+    if (!Number.isFinite(target) || target <= Date.now()) return;
+
+    const interval = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= target) clearInterval(interval);
+    }, 1000);
     return () => clearInterval(interval);
   }, [target]);
 
-  return timeLeft;
+  return calc(target, Math.max(now, Date.now()));
 }

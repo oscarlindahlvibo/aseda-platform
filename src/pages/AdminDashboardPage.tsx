@@ -1,6 +1,7 @@
 import AdminLayout from '@/components/AdminLayout';
 import { useAllEvents } from '@/hooks/useEvent';
-import { useSponsors, useArtists } from '@/hooks/useSponsors';
+import { useSponsors } from '@/hooks/useSponsors';
+import { useAdminArtists } from '@/hooks/useAdminArtists';
 import type { EventStatus } from '@/types';
 import { Ticket, Truck, Crown, Music, Calendar, TrendingUp, Loader2 } from 'lucide-react';
 
@@ -17,7 +18,7 @@ const STATUS_LABELS: Record<EventStatus, { label: string; color: string }> = {
 export default function AdminDashboardPage() {
   const { events, loading: eventsLoading } = useAllEvents();
   const { sponsors } = useSponsors();
-  const { artists } = useArtists();
+  const { artists } = useAdminArtists();
 
   const activeEvent = events.find(e => e.is_active);
   const loading = eventsLoading;

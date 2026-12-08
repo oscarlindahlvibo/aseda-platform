@@ -4,7 +4,7 @@ interface PageHeaderProps {
   badge: string;
   title: string;
   highlight: string;
-  subtitle: string;
+  subtitle?: string;
 }
 
 export default function PageHeader({ badge, title, highlight, subtitle }: PageHeaderProps) {
@@ -19,7 +19,7 @@ export default function PageHeader({ badge, title, highlight, subtitle }: PageHe
         <h1 className="font-heading font-bold text-4xl md:text-6xl text-white leading-tight mb-5">
           {title} <span className="text-gradient-amber">{highlight}</span>
         </h1>
-        <p className="text-lg text-white/60 max-w-2xl mx-auto leading-relaxed">{subtitle}</p>
+        {subtitle && <p className="text-lg text-white/60 max-w-2xl mx-auto leading-relaxed">{subtitle}</p>}
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 import PageHeader from '@/components/PageHeader';
 import { SITE_CONFIG } from '@/config';
+import { useActiveEvent } from '@/hooks/usePubQuery';
+import { formatEventDates } from '@/lib/formatDate';
 import { Truck, Music, Trophy, Users, Calendar, MapPin } from 'lucide-react';
 
 const FEATURES = [
@@ -19,13 +21,14 @@ const GALLERY_IMAGES = [
 ];
 
 export default function AboutPage() {
+  const { event } = useActiveEvent();
   return (
     <>
       <PageHeader
         badge="Om evenemanget"
         title="10 år av"
         highlight="lastbilsmagi"
-        subtitle="Truckmeet i syd ideell förening arrangerar Åseda Truckmeet i Åseda Folkets park – alltid helgen efter midsommar. 2026 firar vi 10 år och kommer erbjuda något alldeles extra!"
+        subtitle="Truckmeet i syd ideell förening arrangerar Åseda Truckmeet i Åseda Folkets park – alltid helgen efter midsommar. 2026 firade vi 10 år."
       />
 
       <section className="relative section-pad overflow-hidden">
@@ -58,7 +61,7 @@ export default function AboutPage() {
                   ekipage och tusentals besökare i Åseda Folkets park för att fira lastbilskulturen.
                 </p>
                 <p className="text-white/60 leading-relaxed">
-                  2026 firar vi 10 år och årets upplaga blir tveklöst den mest maxade någonsin.
+                  2026 firade vi 10 år.
                   Pipex, Da Buzz, Maskinen, 2 Blyga Läppar, J.O.X och LBSB på scen under helgen!
                 </p>
               </div>
@@ -67,7 +70,7 @@ export default function AboutPage() {
                   <Calendar className="w-8 h-8 text-amber-400 flex-shrink-0" />
                   <div>
                     <p className="text-sm text-white/40 uppercase tracking-wider">Datum</p>
-                    <p className="text-lg font-heading font-semibold text-white">{SITE_CONFIG.dates}</p>
+                    <p className="text-lg font-heading font-semibold text-white">{event ? formatEventDates(event.starts_at, event.ends_at) : 'Datum kommer snart'}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10">

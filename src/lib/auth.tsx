@@ -24,14 +24,14 @@ export function explainAuthError(message: string) {
   return message;
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, checkAdmin = true }: { children: ReactNode; checkAdmin?: boolean }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminLoading, setAdminLoading] = useState(true);
 
   const refreshAdminRole = async (nextSession: Session | null) => {
-    if (!nextSession) {
+    if (!checkAdmin || !nextSession) {
       setIsAdmin(false);
       setAdminLoading(false);
       return;
@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [checkAdmin]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabaseAuth.auth.signInWithPassword({ email, password });

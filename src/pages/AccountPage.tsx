@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { useActiveEvent } from '@/hooks/useEvent';
+import { useAllEvents } from '@/hooks/useEvent';
 import type { Truck } from '@/types';
 import { Loader2, Ticket, Truck as TruckIcon, User, LogOut, Plus, Pencil } from 'lucide-react';
 
@@ -163,7 +163,8 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function TruckForm({ onSave, userId }: { onSave: () => void; userId: string }) {
-  const { event } = useActiveEvent();
+  const { events } = useAllEvents();
+  const event = events.find(candidate => candidate.is_active);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     company: '',

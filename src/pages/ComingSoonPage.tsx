@@ -1,6 +1,7 @@
-import { useActiveEvent } from '@/hooks/useEvent';
+import { useActiveEvent } from '@/hooks/usePubQuery';
 import { useCountdown } from '@/hooks/useCountdown';
 import { SITE_CONFIG } from '@/config';
+import { formatEventDates } from '@/lib/formatDate';
 
 function TimeUnit({ value, label }: { value: number; label: string }) {
   return (
@@ -19,9 +20,9 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
 
 export default function ComingSoonPage() {
   const { event } = useActiveEvent();
-  const target = import.meta.env.VITE_TICKETS_RELEASE_AT || event?.countdown_target || SITE_CONFIG.eventStartDate;
+  const target = event?.tickets_release_at ?? null;
   const { days, hours, minutes, seconds } = useCountdown(target);
-  const year = event?.year ?? SITE_CONFIG.year;
+  const dates = event ? formatEventDates(event.starts_at, event.ends_at) : null;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-950 px-6 py-16">
@@ -38,32 +39,33 @@ export default function ComingSoonPage() {
         />
 
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.42em] text-amber-400 sm:text-sm">
-          Nästa kapitel · {year}
+          Nästa kapitel{event && ` · ${event.year}`}
         </p>
         <h1 className="font-heading text-5xl font-bold uppercase leading-[0.9] tracking-tight text-white sm:text-8xl">
-          Coming soon
+          Kommer snart
         </h1>
         <p className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
           Vi bygger nästa Åseda Truckmeet. Biljetterna släpps snart.
         </p>
 
-        <div className="mx-auto mt-12 max-w-3xl border-y border-white/10 py-8 sm:mt-16 sm:py-10">
-          <p className="mb-6 text-xs font-semibold uppercase tracking-[0.28em] text-white/45 sm:text-sm">
-            Biljettsläpp
-          </p>
-          <div className="flex justify-center gap-2 sm:gap-5">
-            <TimeUnit value={days} label="Dagar" />
-            <TimeUnit value={hours} label="Timmar" />
-            <TimeUnit value={minutes} label="Minuter" />
-            <TimeUnit value={seconds} label="Sekunder" />
+        {target && (days > 0 || hours > 0 || minutes > 0 || seconds > 0) && (
+          <div className="mx-auto mt-12 max-w-3xl border-y border-white/10 py-8 sm:mt-16 sm:py-10">
+            <p className="mb-6 text-xs font-semibold uppercase tracking-[0.28em] text-white/45 sm:text-sm">
+              Biljettsläpp
+            </p>
+            <div className="flex justify-center gap-2 sm:gap-5">
+              <TimeUnit value={days} label="Dagar" />
+              <TimeUnit value={hours} label="Timmar" />
+              <TimeUnit value={minutes} label="Minuter" />
+              <TimeUnit value={seconds} label="Sekunder" />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="mt-10 flex items-center justify-center gap-3 text-sm text-white/45">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          <span>{event?.location || SITE_CONFIG.location}</span>
-          <span className="text-white/20">·</span>
-          <span>{event ? new Date(event.start_date).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : SITE_CONFIG.dates}</span>
+          <span>{SITE_CONFIG.location}</span>
+          {dates && <span>· {dates}</span>}
         </div>
       </div>
     </main>

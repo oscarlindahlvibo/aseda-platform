@@ -6,37 +6,32 @@ import { Loader2, Search, Truck as TruckIcon } from 'lucide-react';
 
 const BRANDS = ['Scania', 'Volvo', 'Mercedes-Benz', 'MAN', 'DAF', 'Iveco', 'Renault', 'Andra'];
 const SORTS = [
-  { value: 'recent', label: 'Senast anmälda' },
   { value: 'name', label: 'Namn' },
   { value: 'number', label: 'Trucknummer' },
 ];
 
 export default function TrucksPage() {
-  const { trucks, loading } = useTrucks();
+  const { trucks, loading, error } = useTrucks();
   const [search, setSearch] = useState('');
   const [brandFilter, setBrandFilter] = useState<string>('');
-  const [sort, setSort] = useState('recent');
+  const [sort, setSort] = useState('number');
 
   const filtered = useMemo(() => {
     let result = [...trucks];
     if (search) {
       const q = search.toLowerCase();
-      result = result.filter(t =>
-        t.company.toLowerCase().includes(q) ||
-        t.model.toLowerCase().includes(q) ||
-        t.city.toLowerCase().includes(q) ||
-        t.truck_number.toLowerCase().includes(q)
-      );
+      result = result.filter(truck => [truck.company, truck.driver_name, truck.model, truck.city, truck.truck_number]
+        .some(value => value?.toLowerCase().includes(q)));
     }
     if (brandFilter) {
       if (brandFilter === 'Andra') {
-        result = result.filter(t => !['Scania', 'Volvo', 'Mercedes-Benz', 'MAN', 'DAF', 'Iveco', 'Renault'].includes(t.brand));
+        result = result.filter(t => !['Scania', 'Volvo', 'Mercedes-Benz', 'MAN', 'DAF', 'Iveco', 'Renault'].includes(t.brand ?? ''));
       } else {
         result = result.filter(t => t.brand === brandFilter);
       }
     }
-    if (sort === 'name') result.sort((a, b) => a.company.localeCompare(b.company));
-    else if (sort === 'number') result.sort((a, b) => a.truck_number.localeCompare(b.truck_number));
+    if (sort === 'name') result.sort((a, b) => (a.company || a.driver_name || '').localeCompare(b.company || b.driver_name || '', 'sv'));
+    else if (sort === 'number') result.sort((a, b) => (a.truck_number ?? '').localeCompare(b.truck_number ?? '', 'sv', { numeric: true }));
     return result;
   }, [trucks, search, brandFilter, sort]);
 
@@ -89,9 +84,11 @@ export default function TrucksPage() {
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
             </div>
+          ) : error ? (
+            <p role="alert" className="text-center text-white/60 py-12">Lastbilarna kunde inte hämtas.</p>
           ) : filtered.length === 0 ? (
             <p className="text-center text-white/40 py-12">
-              {trucks.length === 0 ? 'Inga lastbilar anmälda ännu.' : 'Inga resultat för din sökning.'}
+              {trucks.length === 0 ? 'Inga lastbilsprofiler har publicerats ännu.' : 'Inga resultat för din sökning.'}
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -105,7 +102,7 @@ export default function TrucksPage() {
                     <div className="aspect-[16/10] overflow-hidden">
                       <img
                         src={truck.main_image_url}
-                        alt={`${truck.company} ${truck.model}`}
+                        alt={`${truck.company ?? ''} ${truck.model ?? ''}`}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         loading="lazy"
                       />
@@ -122,13 +119,13 @@ export default function TrucksPage() {
                       </span>
                     )}
                     <h3 className="font-heading font-bold text-lg text-white mb-1 group-hover:text-amber-400 transition-colors">
-                      {truck.company || truck.driver_name}
+                      {truck.company || truck.driver_name || 'Lastbil'}
                     </h3>
                     <p className="text-sm text-white/50">
                       {truck.brand} {truck.model}
                     </p>
                     {truck.city && (
-                      <p className="text-xs text-white/30 mt-1">{truck.city}, {truck.country || 'Sverige'}</p>
+                      <p className="text-xs text-white/30 mt-1">{[truck.city, truck.country].filter(Boolean).join(', ')}</p>
                     )}
                   </div>
                 </Link>
