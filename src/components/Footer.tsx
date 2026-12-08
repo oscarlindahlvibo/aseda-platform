@@ -35,7 +35,7 @@ export default function Footer() {
             </div>
             <p className="text-sm text-white/50 leading-relaxed mb-5 max-w-xs">
               {SITE_CONFIG.organization} arrangerar Skandinaviens största lastbilsträff i {SITE_CONFIG.location} –
-              alltid helgen efter midsommar. 2026 firar vi 10 år!
+              alltid helgen efter midsommar.
             </p>
             <div className="flex items-center gap-3">
               <a

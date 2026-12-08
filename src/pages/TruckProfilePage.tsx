@@ -1,16 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
-import { useTruck, useVoteSettings } from '@/hooks/useCms';
-import { supabase } from '@/lib/supabase';
-import { Loader2, ArrowLeft, MapPin, Calendar, Instagram, Facebook, Globe, Heart } from 'lucide-react';
-import { useState } from 'react';
+import { useTruck } from '@/hooks/useCms';
+import { Loader2, ArrowLeft, MapPin, Instagram, Facebook, Globe } from 'lucide-react';
 
 export default function TruckProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { truck, images, loading } = useTruck(id);
-  const { settings } = useVoteSettings();
-  const [voted, setVoted] = useState(false);
-  const [voting, setVoting] = useState(false);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const { truck, loading, error } = useTruck(id);
 
   if (loading) {
     return (
@@ -24,29 +18,12 @@ export default function TruckProfilePage() {
     return (
       <div className="min-h-screen flex items-center justify-center pt-32">
         <div className="text-center">
-          <p className="text-white/60 mb-4">Lastbilen hittades inte eller är inte publicerad.</p>
+          <p className="text-white/60 mb-4">{error ? 'Lastbilen kunde inte hämtas.' : 'Lastbilen hittades inte eller är inte publicerad.'}</p>
           <Link to="/lastbilar" className="btn-ghost">Tillbaka till lastbilar</Link>
         </div>
       </div>
     );
   }
-
-  const voteOpen = settings?.opens_at && settings?.closes_at &&
-    new Date() >= new Date(settings.opens_at) &&
-    new Date() <= new Date(settings.closes_at);
-
-  const handleVote = async () => {
-    if (!truck) return;
-    setVoting(true);
-    const voterHash = `${navigator.userAgent}-${Date.now()}-${Math.random()}`;
-    await supabase.from('votes').insert({
-      event_id: truck.event_id,
-      truck_id: truck.id,
-      voter_hash: voterHash,
-    });
-    setVoted(true);
-    setVoting(false);
-  };
 
   return (
     <div className="pt-28 pb-16">
@@ -58,7 +35,7 @@ export default function TruckProfilePage() {
 
         {truck.main_image_url && (
           <div className="aspect-[16/9] overflow-hidden rounded-2xl mb-8">
-            <img src={truck.main_image_url} alt={`${truck.company} ${truck.model}`} className="w-full h-full object-cover" />
+            <img src={truck.main_image_url} alt={`${truck.company ?? ''} ${truck.model ?? ''}`} className="w-full h-full object-cover" />
           </div>
         )}
 
@@ -70,7 +47,7 @@ export default function TruckProfilePage() {
               </span>
             )}
             <h1 className="font-heading font-bold text-3xl md:text-4xl text-white mb-2">
-              {truck.company || truck.driver_name}
+              {truck.company || truck.driver_name || 'Lastbil'}
             </h1>
             <p className="text-lg text-white/60">{truck.brand} {truck.model}</p>
             {(truck.city || truck.country) && (
@@ -80,17 +57,6 @@ export default function TruckProfilePage() {
               </p>
             )}
           </div>
-
-          {voteOpen && (
-            <button
-              onClick={handleVote}
-              disabled={voted || voting}
-              className={voted ? 'btn-ghost' : 'btn-primary'}
-            >
-              <Heart className={`w-5 h-5 ${voted ? 'fill-amber-400 text-amber-400' : ''}`} />
-              {voted ? 'Röstat!' : 'Rösta på denna lastbil'}
-            </button>
-          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -121,23 +87,6 @@ export default function TruckProfilePage() {
           </div>
         )}
 
-        {images.length > 0 && (
-          <div className="mb-8">
-            <h3 className="font-heading font-semibold text-white mb-4">Galleri</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {images.map((img) => (
-                <button
-                  key={img.id}
-                  onClick={() => setLightbox(img.image_url)}
-                  className="aspect-square overflow-hidden rounded-xl group"
-                >
-                  <img src={img.image_url} alt="Lastbil bild" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {(truck.instagram || truck.facebook || truck.website) && (
           <div className="flex items-center gap-3">
             {truck.instagram && (
@@ -158,12 +107,6 @@ export default function TruckProfilePage() {
           </div>
         )}
       </div>
-
-      {lightbox && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
-          <img src={lightbox} alt="Förstored bild" className="max-w-full max-h-full object-contain rounded-lg" />
-        </div>
-      )}
     </div>
   );
 }

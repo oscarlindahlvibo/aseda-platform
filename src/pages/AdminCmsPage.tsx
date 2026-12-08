@@ -3,7 +3,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAllEvents } from '@/hooks/useEvent';
 import type { VisitInfoSection, ProgramItem, NewsArticle, FaqCategory, FaqQuestion, GalleryAlbum, GalleryImage, HistoryItem, Aftermovie } from '@/types';
-import { Plus, Pencil, Trash2, X, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
 
 type CmsType = 'visit' | 'program' | 'news' | 'faq' | 'gallery' | 'history' | 'aftermovies';
 
@@ -486,12 +486,6 @@ function GalleryEditor() {
   const deleteImage = async (id: string) => {
     await supabase.from('gallery_images').delete().eq('id', id);
     fetchImages();
-  };
-
-  const deleteAlbum = async (id: string) => {
-    if (!confirm('Radera album och alla bilder?')) return;
-    await supabase.from('gallery_albums').delete().eq('id', id);
-    setSelectedAlbum(null); refetch();
   };
 
   if (loading) return <Loader2 className="w-8 h-8 text-amber-400 animate-spin mx-auto" />;

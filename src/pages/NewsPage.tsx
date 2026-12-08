@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import PageHeader from '@/components/PageHeader';
 import { useNews } from '@/hooks/useCms';
+import { formatDate } from '@/lib/formatDate';
 import { Loader2, ArrowRight, Calendar } from 'lucide-react';
 
 export default function NewsPage() {
-  const { articles, loading } = useNews();
+  const { articles, loading, error } = useNews();
 
   return (
     <>
@@ -22,6 +23,8 @@ export default function NewsPage() {
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
             </div>
+          ) : error ? (
+            <p role="alert" className="text-center text-white/60 py-12">Nyheterna kunde inte hämtas.</p>
           ) : articles.length === 0 ? (
             <p className="text-center text-white/40 py-12">Inga nyheter publicerade ännu.</p>
           ) : (
@@ -32,20 +35,11 @@ export default function NewsPage() {
                   to={`/nyheter/${article.id}`}
                   className="glass-card overflow-hidden hover:border-amber-500/30 hover:bg-white/[0.08] transition-all duration-300 group flex flex-col"
                 >
-                  {article.image_url && (
-                    <div className="aspect-[16/9] overflow-hidden">
-                      <img
-                        src={article.image_url}
-                        alt={article.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                    </div>
-                  )}
                   <div className="p-6 flex flex-col flex-grow">
-                    <div className="flex items-center gap-2 text-xs text-white/40 mb-3">
+                    {article.published_at && <div className="flex items-center gap-2 text-xs text-white/40 mb-3">
                       <Calendar className="w-3.5 h-3.5" />
-                      {new Date(article.published_at).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' })}
-                    </div>
+                      <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>
+                    </div>}
                     <h3 className="font-heading font-bold text-lg text-white mb-2 group-hover:text-amber-400 transition-colors">
                       {article.title}
                     </h3>

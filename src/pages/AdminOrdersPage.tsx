@@ -3,7 +3,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAllEvents } from '@/hooks/useEvent';
 import type { PretixOrder } from '@/types';
-import { Loader2, Search, ExternalLink, RefreshCw } from 'lucide-react';
+import { Loader2, Search, RefreshCw } from 'lucide-react';
 
 export default function AdminOrdersPage() {
   const { events } = useAllEvents();

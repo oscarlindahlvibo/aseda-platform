@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import type { Artist } from '@/types';
-import { Plus, Pencil, Trash2, X, Loader2, AlertCircle, GripVertical, Eye, EyeOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 interface FormData {
   name: string;
