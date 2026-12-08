@@ -113,7 +113,7 @@ verifierar också att sponsorvyn behåller samma publika kolumner.
 
 ## Eventplanering och webbinnehåll
 
-`202612080400_event_planning_and_content.sql` läggs ovanpå grundmigrationen.
+`202612080600_event_planning_and_content.sql` läggs ovanpå grundmigrationen.
 Handläggare arbetar mot `event` och `cms` med behörighet per event via
 `core.has_permission`. Hemsidan läser `pub`-vyerna.
 
