@@ -1,13 +1,13 @@
 #!/bin/sh
 # Röktest mot den körande stacken. Läser ANON_KEY ur ~/aseda-supabase/.env (skrivs aldrig ut).
 # Kontrollerar att anon bara når pub, att registrering är stängd och att känsliga scheman är dolda.
-BASE=${1:-http://127.0.0.1:58000}
+BASE=${1:-http://127.0.0.1:58000}   # t.ex. https://api.asedatruckmeet.se; CURL_ARGS="--resolve host:443:127.0.0.1" om serverns DNS saknar namnet
 KEY=$(grep -E '^ANON_KEY=' "$HOME/aseda-supabase/.env" | cut -d= -f2-)
 fail=0
 check() { # beskrivning, förväntad kod, faktisk kod
   if [ "$2" = "$3" ]; then printf 'OK    %s (%s)\n' "$1" "$3"; else printf 'FEL   %s: väntade %s, fick %s\n' "$1" "$2" "$3"; fail=1; fi
 }
-code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+code() { curl -s $CURL_ARGS -o /dev/null -w '%{http_code}' "$@"; }
 H="apikey: $KEY"; A="Authorization: Bearer $KEY"
 
 check "Auth hälsa"                         200 "$(code "$BASE/auth/v1/health" -H "$H")"
