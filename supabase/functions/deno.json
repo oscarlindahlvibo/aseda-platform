@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["deno.ns", "dom", "dom.iterable", "esnext"]
+  },
+  "tasks": {
+    "test": "deno test --no-remote --cached-only --deny-net --deny-env --deny-read --deny-write .",
+    "check": "deno check --cached-only truckmeet-staff-pin-login/index.ts truckmeet-logo-pipeline/index.ts truckmeet-pretix-worker/index.ts"
+  }
+}
