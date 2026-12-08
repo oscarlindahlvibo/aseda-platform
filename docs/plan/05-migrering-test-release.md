@@ -58,7 +58,7 @@ Riskreserv: 3 veckor mellan M5 och eventet. Om en milstolpe glider skär vi
 
 ## Öppna beslut (användaren)
 
-1. Pretix: pretix.eu eller egen instans (påverkar P0-10).
+1. ~~Pretix~~ **Beslutat 2026-12-08: egen instans** `https://pretix.vibogruppen.se` (systemd på servern, delad med Vibo). Kvar: egen organizer för Truckmeet, read-token och webhook-proxy (P0-10).
 2. Sponsorpriser/paket och mål för 2027.
 3. Vilka roller kräver MFA (nu: alla adminroller).
 4. Juridik: personalliggare, moms på sponsring, GDPR-gallring.

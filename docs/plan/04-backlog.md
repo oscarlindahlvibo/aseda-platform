@@ -17,7 +17,7 @@ integrationstester). Prio P0 (nu) → P3. "DoD" = Definition of Done i README.
 | P0-07 | Staging-stack (`aseda-stg`) + CI som kör migrationer + integrationstester | C1 + A | – | CI grön på PR |
 | P0-08 | Gemensamt designsystem (tokens, komponenter, tillstånd) i barorder; mobil/desktop-layout | C2 | – | Alla befintliga adminmoduler använder det |
 | P0-09 | Logotyp-pipeline i drift (wasm i edge-runtimen eller alternativ) | C1 | – | Uppladdning i Manager → publik logotyp utan manuellt steg |
-| P0-10 | Pretix-beslut + env (worker/webhook-proxy) | A + användare | – | Webhook signerad körs mot Pretix-testorganizer |
+| P0-10 | Pretix: egen instans `pretix.vibogruppen.se` (beslutat). Skapa organizer "Åseda Truckmeet" + event 2027, read-token (`PRETIX_TOKEN_READ`), webhook-proxy som signerar, worker-schema | A + användare | – | Webhook och worker kör mot organizern; order syns i `ticketing.*` |
 
 ## P1 – Kärnflöden (sprint 2–6, till 2027-03-05)
 
