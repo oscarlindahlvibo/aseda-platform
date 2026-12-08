@@ -1,0 +1,9 @@
+UPPDRAG Codex 3 (asedatruckmeet) – A: hemsidan som egen produkt (P0-02)
+Worktree: aseda-web3 (branch c3/p0-frontend-import), utgår från aseda-platforms nuvarande frontend. Detta repo är den publika produkten: hemsida, biljetter, deltagarportal, Mina sidor.
+
+1. Inventera Bolt-adminsidorna i src/pages/Admin*.tsx och src/components/AdminLayout.tsx: skriv docs/BOLT_ADMIN_INVENTORY.md med per sida: funktion, tabeller/kolumner den skriver, om funktionen redan finns i Truckmeet Manager (barorder: src/admin) eller saknas, och vad som krävs för att ersätta den. Ta INTE bort adminsidorna; markera dem som utfasning (feature-flagga eller dold route i produktionsbygge bakom VITE_LEGACY_ADMIN=false så att sajten inte exponerar dem).
+2. Gör repot fristående som publik produkt: ta bort/arkivera backend-ägandet härifrån (supabase/, ops/, scripts/ som tillhör plattformen) – flytta INTE data, backend-koden finns i aseda-platform. Behåll en docs/BACKEND.md som pekar på aseda-platform och kontraktet. Uppdatera AGENTS.md, README.md, DEPLOYMENT.md så de beskriver tre repon / två produkter och att migrationer bara finns i aseda-platform.
+3. Säkerställ att allt som sajten läser går via pub-vyer (src/lib/pub.ts). Lista varje kvarvarande direktläsning mot andra scheman/tabeller och byt eller flagga den.
+4. Läckagetest: skript e2e/pub-leak.test.ts (körs med env VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY mot https://api.asedatruckmeet.se, hoppas över om saknas) som med anon-nyckeln försöker läsa alla scheman/tabeller utom pub och verifierar att inget privat eller opublicerat returneras (förväntat: 401/403/tom).
+5. npm ci, typecheck, lint, test, build gröna. Dokumentera i docs/MIGRATION_NOTES.md exakt vad som flyttades/togs bort.
+Klart när: repot bygger och testar grönt utan backendfiler, inventariet är komplett, läckagetestet finns och går mot riktiga stacken (rapportera resultatet).

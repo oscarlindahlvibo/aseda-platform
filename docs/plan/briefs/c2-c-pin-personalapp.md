@@ -1,0 +1,7 @@
+UPPDRAG Codex 2 (barorder) – C: personalappens inloggning och paritetschecklista (förberedelse P0-06 / VF13)
+Worktree: barorder-c2 (samma branch).
+1. docs/PARITY.md: inventera VARJE funktion i gamla personalappen (src/components/*.tsx, src/lib/store.tsx, supabase/functions/notify-request, Capacitor/push) i en checklista: funktion, roll som använder den, gammal datakälla, ny datakälla (bar.*/staff.*/event.*), status (ej påbörjad/delvis/klar), hur den verifieras. Detta är acceptanskriteriet för att gamla appen får stängas.
+2. Ny inloggningsväg för personal i appens mobilvy: kod + PIN-skärm som anropar Edge Function truckmeet-staff-pin-login (se aseda-platform docs/EDGE_FUNCTIONS.md för kontrakt), sparar session med supabase-js setSession, rollbaserad startsida. Inga PIN, hashar eller lösenord lagras eller hashas i klienten. Offline-tålig felhantering (tydlig statusbanner, ingen oändlig spinner).
+3. Isolera gamla inloggningen (src/lib/auth.ts, PinLogin.tsx) bakom en flagga VITE_LEGACY_STAFF_LOGIN som är avstängd i produktionsbygge; ta bort all klientbaserad SHA-256/PIN-jämförelse från den nya vägen.
+4. Tester för PIN-flödet (lyckad, fel kod, spärrad, nätverksfel) med mockad funktion + manuellt körbart skript mot stacken (hoppa över om env saknas).
+Klart när: ny inloggning fungerar mot stacken (verifiera felvägen mot riktiga funktionen: den ska svara 401 'Fel kod eller PIN'), PARITY.md komplett.
