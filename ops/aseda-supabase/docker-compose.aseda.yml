@@ -1,0 +1,71 @@
+# Overlay för Åseda Truckmeets egen Supabase-stack ("supabase-aseda").
+# Samma mönster som jk-stacken på vibo-server (officiell self-hosted-bas
+# + en overlay som döper om containrar och binder portar till 127.0.0.1).
+# Läggs bredvid docker-compose.yml i stackens katalog (~/aseda-supabase).
+name: supabase-aseda
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+services:
+  studio:
+    container_name: supabase-aseda-studio
+    logging: *default-logging
+
+  api-gw:
+    container_name: supabase-aseda-envoy
+    ports: !override
+      - 127.0.0.1:${API_GW_HTTP_PORT:-58000}:8000/tcp
+    logging: *default-logging
+
+  auth:
+    container_name: supabase-aseda-auth
+    logging: *default-logging
+
+  rest:
+    container_name: supabase-aseda-rest
+    logging: *default-logging
+
+  realtime:
+    container_name: realtime-dev.supabase-aseda-realtime
+    logging: *default-logging
+
+  storage:
+    container_name: supabase-aseda-storage
+    logging: *default-logging
+
+  imgproxy:
+    container_name: supabase-aseda-imgproxy
+    logging: *default-logging
+
+  meta:
+    container_name: supabase-aseda-meta
+    logging: *default-logging
+
+  functions:
+    container_name: supabase-aseda-edge-functions
+    environment:
+      # Hemligheter hör hemma i stackens .env (chmod 600), aldrig i git.
+      APP_ORIGINS: ${APP_ORIGINS:-}
+      PIN_PEPPER: ${PIN_PEPPER:-}
+      PIN_TRUSTED_IP_HEADER: ${PIN_TRUSTED_IP_HEADER:-}
+      LOGO_MAGICK_WASM_PATH: ${LOGO_MAGICK_WASM_PATH:-}
+      PRETIX_WEBHOOK_SECRET: ${PRETIX_WEBHOOK_SECRET:-}
+      PRETIX_WORKER_SECRET: ${PRETIX_WORKER_SECRET:-}
+      PRETIX_ALLOWED_BASE_URLS: ${PRETIX_ALLOWED_BASE_URLS:-}
+      PRETIX_TOKEN_READ: ${PRETIX_TOKEN_READ:-}
+    logging: *default-logging
+
+  db:
+    container_name: supabase-aseda-db
+    logging: *default-logging
+
+  supavisor:
+    container_name: supabase-aseda-pooler
+    ports: !override
+      - 127.0.0.1:${POSTGRES_PORT:-55432}:5432/tcp
+      - 127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION:-56543}:6543/tcp
+    logging: *default-logging
