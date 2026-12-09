@@ -1,0 +1,42 @@
+# 06 – Merge- och release-status
+
+Uppdaterad 2026-12-09 02:40 (nattkörning). Alla leveranser nedan är verifierade i rena kopior (`git archive`, `npm ci`, typecheck/lint/test/build, PGlite-svit) men **inte** körda mot någon riktig stack. Ingenting är mergat eller pushat till main än.
+
+## Branches
+
+| Repo | Worktree / branch | Läge | Verifierat |
+| --- | --- | --- | --- |
+| aseda-platform | `aseda-p1` / `c1/p0-contracts-outbox` (32 commits) | Kontrakt för 9+ scheman, outbox, Barorder-data/migrering, truck-portal, notiser, planering, personalapp-RPC, sponsor-CRM-stöd, rollover, roller/inbjudan, funktionärer, biljetter/check-in, staging-skript, program/karta/CMS, ekonomi/kommunikation, säkerhet/GDPR/backup, observability | 26 DB-sviter / 1279 kontroller |
+| asedatruckmeet | `aseda-web3` / `c3/p0-frontend-import` (30 commits) | Frontend importerad, publika sidor mot `pub`, truckportal, Mina sidor, funktionärsanmälan, deltagarupplevelse/PWA, deploy-skript, E2E, härdning | 139 tester, lint, build |
+| barorder | `barorder-c2` / `c2/p0-designsystem-bar` (17 commits) | Designsystem, ledningscentral, planering, PIN/personalapp, sponsor-CRM, program/karta/CMS-admin, ekonomi/dokument/utskick/roller, incheckning/personalliggare | 214 tester, typecheck, build |
+
+## Mergeordning (kräver ditt godkännande)
+
+1. **asedatruckmeet** – PR `c3/p0-frontend-import` → main. Sajten är fristående och läser bara `pub`.
+2. **aseda-platform** – migrationer + kontrakt (PR), därefter slutstädning (c1-k) som tar bort frontend. Första applicering sker på **staging** (`aseda-stg`), aldrig direkt i produktionsstacken.
+3. **barorder** – PR `c2/p0-designsystem-bar` → `integration`/main efter att backend finns på staging och Manager verifierats mot den.
+4. Produktion: migrationer appliceras med dry-run först, efter backup (se `docs/ops/backup-restore.md`), därefter cutover enligt `docs/migration/cutover-runbook.md`.
+
+## Vad som INTE är verifierat (kräver staging)
+
+- Riktig Supabase Auth/PostgREST/Storage/Realtime med migrationerna.
+- Pretix-flöde (organizer, token, webhook-proxy, worker) – blockerat av ägaråtgärd.
+- Logotypspipeline (wasm i edge-runtime), mejlutskick (SMTP), push.
+- E2E-sviten (Playwright) – kräver staging-URL.
+- Hela användarflödena VF1–VF13 end-to-end.
+
+## Ägarbeslut och åtgärder som blockerar
+
+1. Skapa Pretix-organizer "Åseda Truckmeet" + 2027-event + read-only-token (`PRETIX_TOKEN_READ`).
+2. SMTP-leverantör/avsändaradress för utskick.
+3. Moms/fakturering för sponsoravtal (vouchers och fakturarader är parkerade).
+4. Paketpriser och mål för sponsorer 2027.
+5. Vilka roller kräver MFA (rekommendation: bara super_admin).
+6. Juridik: personalliggare, moms på sponsring, GDPR/registerförteckning.
+7. Eventtider 2027 (portar/dagar).
+8. När asedatruckmeet.se / personal.asedatruckmeet.se ska växla till nya builds.
+
+## Nästa steg (Claude)
+
+- Bygg upp stagingstacken på servern från `scripts/staging` när c1-j-skripten är granskade; applicera migrationerna där; kör hela E2E.
+- Åtgärda fynd, därefter merge enligt ordningen ovan.
