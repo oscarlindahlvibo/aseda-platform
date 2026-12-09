@@ -40,3 +40,10 @@ Uppdaterad 2026-12-09 02:40 (nattkörning). Alla leveranser nedan är verifierad
 
 - Bygg upp stagingstacken på servern från `scripts/staging` när c1-j-skripten är granskade; applicera migrationerna där; kör hela E2E.
 - Åtgärda fynd, därefter merge enligt ordningen ovan.
+
+## Läge 2026-12-09 03:05
+
+- c1-k klar: plattformen har ingen produktionsfrontend kvar (26 sviter / 1279 kontroller gröna, README omskriven).
+- c2-j klar: Realtime-hårdning, mobilbygge-dokumentation, avvecklingslista (217 Manager-tester).
+- c3-i klar: stabilare tester, Lighthouse/acceptanslista (142 webbtester).
+- Pågår: korsgranskning (C1 granskar klienterna, C2 granskar plattformen, C3 granskar publik exponering; rapporter i `docs/reviews/`) och torrkörning av Barorder-migreringen i full volym (`docs/migration/dry-run-report.md`).
