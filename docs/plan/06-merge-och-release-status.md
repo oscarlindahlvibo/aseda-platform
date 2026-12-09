@@ -57,3 +57,9 @@ Rapporter: `docs/reviews/*` i respektive worktree (platform-granskar-klienter, m
 - Torrkörning Barorder-migrering (full volym, PGlite): grönt, idempotent, fel stoppar med rollback. Produktionscutover ej godkänd (kräver verklig exportkopia och staging).
 
 Åtgärdsrunda c1-n / c2-l / c3-k är startad 03:30.
+
+## Läge 2026-12-09 04:05 – åtgärdsrunda klar
+
+Alla hög-fynd från korsgranskningen är åtgärdade och testade: plattformen 40 migrationer / 30 sviter / 1377 kontroller, Manager 235 tester, sajten 163 tester (rena kopior). Kvar enligt `answers-2026-12-09-atgarder.md`: medelfynd, moms/voucher (ägarbeslut).
+Pågår: staging-installationsskript `ops/aseda-stg/install.sh` anpassat till serverns verkliga miljö (Compose 2.39.2, Envoy-bas, lediga portar 6800–6802/65432–65433, katalog ~/aseda-stg), UAT-checklistor `docs/UAT_MANAGER.md` och `docs/UAT_SAJT.md`, regressionsgranskning av åtgärdsrundan.
+Nästa steg som kräver beslut/OK: kör staging-installationen på servern (ingen påverkan på produktionsstacken), DNS + certifikat för api-stg/stg/personal-stg.
