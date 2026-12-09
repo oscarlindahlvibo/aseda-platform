@@ -6,9 +6,9 @@ Nattens arbete: tre Codex-konton körde 15 uppdrag i rad (backend, Manager, sajt
 
 | Del | Läge | Verifiering |
 | --- | --- | --- |
-| aseda-platform (`aseda-p1`, `c1/p0-contracts-outbox`) | Ren backend: 40 migrationer, outbox, kontrakt, truckportal, Mina sidor-RPC, notiser, planering, personalapp-RPC, sponsor-CRM, rollover, roller/inbjudan, funktionärer, biljetter/check-in, program/karta/CMS, ekonomi/kommunikation, säkerhet/GDPR/backup, observability, stagingskript. Frontend borttagen. | 30 DB-sviter, 1377 kontroller, upgrade- och idempotenstester |
-| asedatruckmeet (`aseda-web3`, `c3/p0-frontend-import`) | Fristående sajt: publika sidor via `pub`, truckportal, funktionärsanmälan, Mina sidor, PWA, deploy-skript, E2E-svit, härdning, UAT | 164 tester, lint, build, axe, läckagetest |
-| barorder (`barorder-c2`, `c2/p0-designsystem-bar`) | Truckmeet Manager: ledningscentral, planering, sponsor-CRM, program/karta/CMS-admin, ekonomi/dokument/utskick/roller, incheckning/personalliggare, personalapp med PIN och offline-kö, Capacitor-dokumentation | 239 tester, typecheck, lint, build |
+| aseda-platform (`aseda-p1`, `c1/p0-contracts-outbox`) | Ren backend: 40 migrationer, outbox, kontrakt, truckportal, Mina sidor-RPC, notiser, planering, personalapp-RPC, sponsor-CRM, rollover, roller/inbjudan, funktionärer, biljetter/check-in, program/karta/CMS, ekonomi/kommunikation, säkerhet/GDPR/backup, observability, stagingskript. Frontend borttagen. | 37 DB-sviter, 1527 kontroller (48 migrationer), upgrade- och idempotenstester |
+| asedatruckmeet (`aseda-web3`, `c3/p0-frontend-import`) | Fristående sajt: publika sidor via `pub`, truckportal, funktionärsanmälan, Mina sidor, PWA, deploy-skript, E2E-svit, härdning, UAT | 168 tester, lint, build, axe, läckagetest |
+| barorder (`barorder-c2`, `c2/p0-designsystem-bar`) | Truckmeet Manager: ledningscentral, planering, sponsor-CRM, program/karta/CMS-admin, ekonomi/dokument/utskick/roller, incheckning/personalliggare, personalapp med PIN och offline-kö, Capacitor-dokumentation | 247 tester, typecheck, lint, build |
 | Barorder-migrering | Skript + fixtur i full volym, idempotent, fel ger rollback | torrkörningsrapport `docs/migration/dry-run-report.md` |
 
 Korsgranskning gjordes (rapporter i `docs/reviews/`): alla "hög"-fynd åtgärdade, bl.a. läckage av utkastevent i `pub.news`, sponsorlogotyper i publik bucket före godkännande, TOTP-hemlighet i localStorage, MFA-roller överskrivna av migrering, planner kunde inte publicera schema.
@@ -37,3 +37,7 @@ Supabase Auth/PostgREST/Storage/Realtime med migrationerna, Pretix-flödet, logo
 3. Produktionsmigrering (dry-run, backup, applicering), Barorder-cutover enligt runbook.
 4. Pretix och e-post kopplas, sponsor-2027-flödet körs end-to-end.
 5. Fortsatt hårdning, rollover, innehåll.
+
+## Tillägg 05:25
+
+Tre granskningsrundor gjorda (plattformen→klienter, Manager→plattform, sajt→publik exponering, Manager→drift/runbooks, sajt→Manager). Tredje rundans hög-fynd (PIN från mobil nekas av Edge-origins, seed saknar PIN-/skärmidentiteter, import- och skrivstoppsprocedur i cutover, CMS/program/karta kunde publicera tomt eller på fel tid) åtgärdas i pågående runda c1-q / c2-p / c3-o. Releasebeslut enligt driftgranskningen: **no-go för produktionscutover** tills stagingrepetition är genomförd.
