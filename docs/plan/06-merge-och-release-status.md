@@ -47,3 +47,13 @@ Uppdaterad 2026-12-09 02:40 (nattkörning). Alla leveranser nedan är verifierad
 - c2-j klar: Realtime-hårdning, mobilbygge-dokumentation, avvecklingslista (217 Manager-tester).
 - c3-i klar: stabilare tester, Lighthouse/acceptanslista (142 webbtester).
 - Pågår: korsgranskning (C1 granskar klienterna, C2 granskar plattformen, C3 granskar publik exponering; rapporter i `docs/reviews/`) och torrkörning av Barorder-migreringen i full volym (`docs/migration/dry-run-report.md`).
+
+## Läge 2026-12-09 03:40 – korsgranskning klar
+
+Rapporter: `docs/reviews/*` i respektive worktree (platform-granskar-klienter, manager-granskar-platform, web-granskar-exponering). Viktigaste fynd (alla "hög"):
+- Webben: publik statusvy saknades för anmälningsflödena; CMS-preview anropade inte levererat kontrakt; äldre klientkod mot borttaget truckmeet-kontrakt.
+- Manager: TOTP-hemlighet i localStorage; ansvariglistan kringgick avtalat urval; biljettkoder kvar på delade enheter.
+- Plattformen: `pub.news` saknade eventfilter (läcker utkastevent); sponsorlogotyper låg i publik bucket före godkännande; roll-migrering skrev över egna MFA-roller; migrering kraschade vid dubbla leverantörer; planner kunde inte publicera schema; tilldelad funktionär fick tom uppgiftslista; utkastevent saknades i väljaren.
+- Torrkörning Barorder-migrering (full volym, PGlite): grönt, idempotent, fel stoppar med rollback. Produktionscutover ej godkänd (kräver verklig exportkopia och staging).
+
+Åtgärdsrunda c1-n / c2-l / c3-k är startad 03:30.
